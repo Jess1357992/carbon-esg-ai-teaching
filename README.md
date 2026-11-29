@@ -99,7 +99,3 @@ App 頁面右下角（或 share.streamlit.io 的 App 管理頁）→ **Settings 
 
 「教學說明」模式可勾選「附上相關 YouTube 教學影片搜尋連結」。這裡刻意不讓 AI 直接生成單一影片網址，因為 LLM 常會編造出實際不存在或跟主題無關的影片連結（幻覺問題）。改用「主題關鍵字 → YouTube 搜尋結果頁」的方式（`https://www.youtube.com/results?search_query=...`），保證連結一定能正常打開，再由老師或學生自行從搜尋結果中挑選合適的影片。
 
-## 注意事項
-
-- 這個 App 沒有登入或流量限制機制，公開後任何拿到網址的人都能呼叫你的 OpenAI 額度，建議在 OpenAI 後台的 **Billing → Usage limits** 設定用量上限。
-- API Key 一旦不小心外流（例如貼在聊天訊息、上傳到公開 repo），要立刻到 https://platform.openai.com/api-keys 刪除舊 key、重新產生一組，並更新 Streamlit Secrets。
