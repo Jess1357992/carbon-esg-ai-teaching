@@ -2,15 +2,13 @@
 
 配合「碳盤查、碳管理、碳經濟」課程（114 學年度第 2 學期，授課教師：歐庭嘉）開發的 Streamlit 小工具，利用 OpenAI API 依主題產生教學說明（含 YouTube 搜尋連結）、負邏輯創意思考分組任務、小組專題形成性評量出題（老師／學生看到的內容不同）。
 
-本專案是沿用「智慧型新能源管理系統（整合碳管理）」課程 AI 教學平台（[renewable-energy-ai-teaching](https://github.com/Jess1357992/renewable-energy-ai-teaching)）的架構，另外為「碳盤查、碳管理、碳經濟」這門課獨立建立的新平台，兩者互不影響。
-
-**線上網址：** 部署完成後請填入這裡
+**線上網址：** https://carbon-esg-ai-teaching-b63emg6rvaupe9qpw8xhek.streamlit.app/
 
 ---
 
 ## 這個平台是怎麼從 0 開始搭建的
 
-以下步驟與舊平台（renewable-energy-ai-teaching）完全相同，只是換成新的 repo 與新的 App，供照著做一遍。
+以下步驟完整記錄了本平台的建置流程，供之後想做類似教學工具的人參考、照著做一遍。
 
 ### 第 0 步：準備工作
 
@@ -29,12 +27,11 @@
 
 ### 第 2 步：用 GitHub Desktop 把程式碼推上去
 
-1. GitHub Desktop → **File → Clone repository...**，選剛建立的 `carbon-esg-ai-teaching`，Local path 指到：
-   `C:\Users\Jessica Chen\Documents\GitHub\carbon-esg-ai-teaching`
-2. 把 `app.py`、`requirements.txt`、`.gitignore`、`.env.example`、`README.md` 複製進這個資料夾（**不要複製 `.env`**）
-3. 回到 GitHub Desktop，左側 **Changes** 清單確認沒有出現 `.env`
+1. GitHub Desktop → **File → Add local repository...**，選放程式碼的資料夾
+2. 確認資料夾裡有 `app.py`、`requirements.txt`、`.gitignore`、`.env.example`、`README.md`（**不要加入 `.env`**）
+3. 左側 **Changes** 清單確認沒有出現 `.env`
 4. Summary 欄位打上說明文字（例如「初版：碳管理/ESG AI 教學平台」）→ **Commit to main**
-5. 點上方 **Push origin**，把程式碼推上 GitHub
+5. 點上方 **Push origin**（或第一次是 **Publish repository**），把程式碼推上 GitHub
 
 ### 第 3 步：部署到 Streamlit Community Cloud
 
@@ -48,7 +45,7 @@
    ```
 5. 點 **Deploy**，等待 1–3 分鐘安裝套件、啟動 App
 
-部署完成後會拿到一個公開網址，記得回來補到本文件最上面「線上網址」欄位。
+部署完成後會拿到一個公開網址，任何人都能直接打開使用，不需要登入。
 
 ### 第 4 步：本機測試（選用）
 
@@ -74,21 +71,35 @@ streamlit run app.py
 2. GitHub Desktop 會自動偵測到變更 → Commit → **Push origin**
 3. Streamlit Cloud 偵測到 GitHub 有新的 commit，會**自動重新部署**，網址不會改變
 
+## 之後要換 / 補 API Key
+
+App 頁面右下角（或 share.streamlit.io 的 App 管理頁）→ **Settings → Secrets**，直接修改後儲存，大約 1 分鐘後生效。
+
+---
+
 ## 功能說明
 
 ### 內容對應課程大綱
 
 本課程大綱涵蓋：碳交易／碳權／碳關稅（CBAM）、氣候金融／CSR／ESG、循環經濟與氫能、ISO 14064 組織碳盤查、ISO 14067 產品碳足跡、碳管理、SBTi 科學基礎減碳、減碳路徑規劃、ESG 案例演練、分組專題研究。`app.py` 裡的範例主題清單（`TOPIC_EXAMPLES`）即依此設計，老師或學生可依實際週次主題輸入，也可以自行輸入其他主題。
 
-### 角色區分（老師／學生）與測驗代碼機制
+### 角色區分（老師／學生）
 
-與舊平台相同：側邊欄選「老師」需輸入 `TEACHER_PASSWORD`；小組專題形成性評量採「老師產生一次題目 → 系統存一組測驗代碼 → 學生輸入代碼查詢同一套題目（不含答案）」的機制，避免老師、學生各自呼叫 AI 產生出不同題目。詳細限制（測驗代碼為暫存、App 休眠會清空）請見 `app.py` 內的註解。
+側邊欄可選擇「我是：學生／老師」。選老師時需輸入 `TEACHER_PASSWORD`（存在 Secrets 裡），密碼正確才會在「小組專題形成性評量」模式看到正確答案、解釋與「小組協作評量檢核表」；學生或密碼錯誤時，只會看到題目本身，不會看到答案。
+
+**這只是簡易的共用密碼機制，不是嚴謹的帳號權限系統**——密碼是所有老師／助教共用同一組，適合課堂使用情境，但無法防範真的想繞過限制的使用者。如果未來需要更嚴謹的帳號區隔，需要另外導入真正的登入系統。
+
+### 老師與學生看到「同一套題目」——測驗代碼機制
+
+老師輸入主題、產生題目時，AI 用結構化 JSON 格式一次回傳「題目＋正確答案＋解釋＋評量檢核表」，系統存成一組隨機**測驗代碼**（例如 `Q7X2K`）顯示給老師，老師把代碼分享給學生，學生輸入代碼查詢，就會看到一模一樣的題目，只是答案欄位被隱藏，避免老師、學生各自呼叫 AI 產生出不同題目。
+
+**限制（务必知道）：** 測驗代碼存在 App 執行環境的本機磁碟，**不是**真正的雲端資料庫。免費方案的 App 閒置一段時間會自動休眠，重新啟動後磁碟內容會被清空，先前產生的代碼就會失效。建議：小考當天現場產生代碼、當天完成，不要提前太多天生成代碼給學生。
 
 ### YouTube 教學影片連結
 
-「教學說明」模式可勾選附上 YouTube 搜尋連結。同樣刻意不讓 AI 直接生成單一影片網址（避免幻覺出不存在的連結），而是用「主題關鍵字 → YouTube 搜尋結果頁」的方式。
+「教學說明」模式可勾選「附上相關 YouTube 教學影片搜尋連結」。這裡刻意不讓 AI 直接生成單一影片網址，因為 LLM 常會編造出實際不存在或跟主題無關的影片連結（幻覺問題）。改用「主題關鍵字 → YouTube 搜尋結果頁」的方式（`https://www.youtube.com/results?search_query=...`），保證連結一定能正常打開，再由老師或學生自行從搜尋結果中挑選合適的影片。
 
 ## 注意事項
 
 - 這個 App 沒有登入或流量限制機制，公開後任何拿到網址的人都能呼叫你的 OpenAI 額度，建議在 OpenAI 後台的 **Billing → Usage limits** 設定用量上限。
-- API Key 一旦不小心外流，要立刻到 https://platform.openai.com/api-keys 刪除舊 key、重新產生一組，並更新 Streamlit Secrets。
+- API Key 一旦不小心外流（例如貼在聊天訊息、上傳到公開 repo），要立刻到 https://platform.openai.com/api-keys 刪除舊 key、重新產生一組，並更新 Streamlit Secrets。
